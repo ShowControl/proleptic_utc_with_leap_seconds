@@ -58,7 +58,7 @@ parser.add_argument ('input1_file',
 parser.add_argument ('output_file',
                      help='the resulting list of extraordinary days')
 parser.add_argument ('--version', action='version', 
-                     version='read_Delta_T 10.0 2026-11-08',
+                     version='read_Delta_T 10.2 2026-11-14',
                      help='print the version number and exit')
 parser.add_argument ('--trace', metavar='trace_file',
                      help='write trace output to the specified file')
@@ -384,6 +384,7 @@ for the_year in range (2600, 7001):
     tracefile.write ("JDN " + str(this_JDN) + ": Wild Speculation " +
                      "deltaT " + str(delta_t[this_JDN]) + ".\n")
   end_date = this_JDN
+  max_year = 7000
         
 # Adjust the values of delta_t so January 1, 1958, is 32.184.
 DTAI_base_date = jdn(1958, 1, 1)
@@ -523,8 +524,6 @@ def UT2_seasonal (target_JDN):
           - 0.006 * np.sin(4.0*np.pi*target_T)
           + 0.007 * np.cos(4.0*np.pi*target_T))
 
-perform_fade = 0
-
 if (do_IERS_projections):
   
   if (do_trace == 1):
@@ -567,10 +566,8 @@ if (do_IERS_projections):
   UT2_base_JDN = UT2_base_MJD + 2400000
   start_MJD = UT2_base_MJD
   projection_start_JDN = start_MJD + 2400000
-  perform_fade = 1
   if (IERS_projection_days < 0):
     IERS_projection_days = jdn(7000,1,1) - projection_start_JDN
-    perform_fade = 0
   if (IERS_projection_days == 0):
     IERS_projection_days = jdn(7000,1,1) - projection_start_JDN
   end_MJD = start_MJD + IERS_projection_days
@@ -1115,7 +1112,7 @@ if (last_delta_T_from_IERS_date > 0):
     tracefile.write (" Max: " + str(parabola_max) + ".\n")
     tracefile.write (" Min: " + str(parabola_min) +
                      " at " + str(parabola_X_at_Y_min) + ".\n")
-    tracefile.write (" Meight: " + str(parabola_height) + ".\n")
+    tracefile.write (" Height: " + str(parabola_height) + ".\n")
     tracefile.write (" Width: " + str(parabola_width) + ",\n")
     tracefile.write (" Offset: " + str(parabola_offset) + ".\n")
     tracefile.write (" Height stretch: " + str(parabola_height_stretch) +
@@ -1135,73 +1132,72 @@ if (last_delta_T_from_IERS_date > 0):
     this_delta_t_source = delta_t_all[source]
     this_delta_t_source[this_JDN] = y_pos[this_JDN]
 
-  # If requested, fade from the IERS projection to the astronomical projection
+  # ade from the IERS projection to the astronomical projection
   # and then to the parabola.
 
-  if (perform_fade == 1):
-    source_1 = "IERS UT1-UTC projection"
-    source_2 = "Astronomical Projection"
-    source_3 = "Parabola"
+  source_1 = "IERS UT1-UTC projection"
+  source_2 = "Astronomical Projection"
+  source_3 = "Parabola"
 
-    # Dates for fading
-    date_A = last_delta_T_from_IERS_date
-    date_B = intersection_JDN
-    date_C = end_date
+  # Dates for fading
+  date_A = last_delta_T_from_IERS_date
+  date_B = intersection_JDN
+  date_C = end_date
     
-    source_1_delta_t_dict = delta_t_all[source_1]
-    source_2_delta_t_dict = delta_t_all[source_2]
-    source_3_delta_t_dict = delta_t_all[source_3]
+  source_1_delta_t_dict = delta_t_all[source_1]
+  source_2_delta_t_dict = delta_t_all[source_2]
+  source_3_delta_t_dict = delta_t_all[source_3]
 
-    fade_time_1 = date_B - date_A
-    fade_time_2 = date_C - date_B
-    if (verbosity_level > 0):
-      print ("Fade in is from " + greg(date_A, "-", 0) + " to " +
-             greg(date_B, "-", 0) + " to " + greg(date_C, "-", 0) + " :\n " +
-             "  " + str(fade_time_1) + " and " + str(fade_time_2) + " days.")
+  fade_time_1 = date_B - date_A
+  fade_time_2 = date_C - date_B
+  if (verbosity_level > 0):
+    print ("Fade in is from " + greg(date_A, "-", 0) + " to " +
+           greg(date_B, "-", 0) + " to " + greg(date_C, "-", 0) + " :\n " +
+           "  " + str(fade_time_1) + " and " + str(fade_time_2) + " days.")
 
-    for this_JDN in range (date_A, date_B):
-      the_fraction = (this_JDN - date_A) / fade_time_1
-      if (the_fraction > 1.0):
-        the_fraction = 1.0
-      if ((the_fraction < 1.0) and (this_JDN in source_1_delta_t_dict)):
-        delta_t_1 = source_1_delta_t_dict [this_JDN]
-        delta_t_2 = astro_interpolate(this_JDN)
-        new_delta_t = ((the_fraction * delta_t_2) +
+  for this_JDN in range (date_A, date_B):
+    the_fraction = (this_JDN - date_A) / fade_time_1
+    if (the_fraction > 1.0):
+      the_fraction = 1.0
+    if ((the_fraction < 1.0) and (this_JDN in source_1_delta_t_dict)):
+      delta_t_1 = source_1_delta_t_dict [this_JDN]
+      delta_t_2 = astro_interpolate(this_JDN)
+      new_delta_t = ((the_fraction * delta_t_2) +
                        ((1.0 - the_fraction) * delta_t_1))
-      else:
-        new_delta_t = astro_interpolate(this_JDN)
-      if (the_fraction > 1.0):
-        source = source_2
-      else:
-        source = source_1 + " + " + source_2
-      delta_t [this_JDN] = new_delta_t
-      delta_t_source[this_JDN] = source
-      if (source not in delta_t_all):
-        delta_t_all[source] = dict()
-        source_list = source_list + [source]
-      this_delta_t_source = delta_t_all[source]
-      this_delta_t_source[this_JDN] = new_delta_t
+    else:
+      new_delta_t = astro_interpolate(this_JDN)
+    if (the_fraction > 1.0):
+      source = source_2
+    else:
+      source = source_1 + " + " + source_2
+    delta_t [this_JDN] = new_delta_t
+    delta_t_source[this_JDN] = source
+    if (source not in delta_t_all):
+      delta_t_all[source] = dict()
+      source_list = source_list + [source]
+    this_delta_t_source = delta_t_all[source]
+    this_delta_t_source[this_JDN] = new_delta_t
     
-    for this_JDN in range (date_B, end_date):
-      the_fraction = (this_JDN - date_B) / fade_time_2
-      if (the_fraction > 1.0):
-        source = source_3
-      else:
-        source = source_2 + " + " + source_3
-      if (the_fraction < 1.0):
-        delta_t_2 = astro_interpolate(this_JDN)
-        delta_t_3 = source_3_delta_t_dict [this_JDN]
-        new_delta_t = ((the_fraction * delta_t_3) +
+  for this_JDN in range (date_B, end_date):
+    the_fraction = (this_JDN - date_B) / fade_time_2
+    if (the_fraction > 1.0):
+      source = source_3
+    else:
+      source = source_2 + " + " + source_3
+    if (the_fraction < 1.0):
+      delta_t_2 = astro_interpolate(this_JDN)
+      delta_t_3 = source_3_delta_t_dict [this_JDN]
+      new_delta_t = ((the_fraction * delta_t_3) +
                          ((1.0 - the_fraction) * delta_t_2))
-      else:
-        new_delta_t = source_3_delta_t_dict [this_JDN]
-      delta_t [this_JDN] = new_delta_t
-      delta_t_source[this_JDN] = source
-      if (source not in delta_t_all):
-        delta_t_all[source] = dict()
-        source_list = source_list + [source]
-      this_delta_t_source = delta_t_all[source]
-      this_delta_t_source[this_JDN] = new_delta_t
+    else:
+      new_delta_t = source_3_delta_t_dict [this_JDN]
+    delta_t [this_JDN] = new_delta_t
+    delta_t_source[this_JDN] = source
+    if (source not in delta_t_all):
+      delta_t_all[source] = dict()
+      source_list = source_list + [source]
+    this_delta_t_source = delta_t_all[source]
+    this_delta_t_source[this_JDN] = new_delta_t
     
   rebuild_interpolations()
   #
@@ -1535,7 +1531,7 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
                      " (" + str(deltaT(start_jdn)) + ")\n" +
                      " limit " + str(limit_jdn) + ": " +
                      greg(limit_jdn, " ", 0) +
-                     " (" + str(deltaT(limit_jdn)) + ")" +
+                     " (" + str(deltaT(limit_jdn)) + ")\n" +
                      " initial deviation " + str(base_dt - deltaT(start_jdn)) +
                      " max deviation " + str(max_deviation) + ".\n")
     tracefile.flush()
@@ -1548,7 +1544,7 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
   for this_jdn in range (start_jdn, limit_jdn + scan_direction,
                          scan_direction):
     deviation = base_dt - deltaT(this_jdn)
-    if ((abs(deviation) >= (0.75 * max_deviation)) and (best_jdn != None)):
+    if ((abs(deviation) >= (0.7 * max_deviation)) and (best_jdn != None)):
       # We need to leap.
       leap_direction = 1
       if (deviation > 0):
@@ -1597,12 +1593,12 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
                          str(0.15 * max_deviation) + ".\n")
       continue
     
-    if (abs(deviation) <= (0.25 * max_deviation)):
+    if (abs(deviation) <= (0.3 * max_deviation)):
       # Do not leap when we are close to zero lest we get too close
       # to max_deviation
       if (do_trace == 1):
         tracefile.write (" cannot leap here because abs(deviation) <= " +
-                         str(0.25 * max_deviation) + ".\n")
+                         str(0.3 * max_deviation) + ".\n")
       continue
                          
     # This is a reasonable place to leap.

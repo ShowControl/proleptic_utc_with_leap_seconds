@@ -1,3 +1,10 @@
+2026-11-13
+  Adjust the algorithm that predicts extraordinary days to be
+  closer to previous practice by the IERS.  Adjust many of the
+  predicted leap seconds, past and future.  The next leap second
+  is predicted to be on June 30, 2030, and it will be a positive
+  leap second.
+  
 2026-11-06
   Extend the preduction to the year 7000.  Rewrite the algorithm
   that identifies extraordinary days to handle leaps of more

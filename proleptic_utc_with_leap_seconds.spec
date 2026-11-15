@@ -1,5 +1,5 @@
 Name:           proleptic_utc_with_leap_seconds
-Version:        2026.11.06
+Version:        2026.11.13
 Release:        1%{?dist}
 Summary:        Schedule leap seconds
 
@@ -98,6 +98,8 @@ includes the RPM spec file.
 %license COPYING
 
 %changelog
+ * Fri Nov 13 2026 John Sauter <John_Sauter@systemeyescomputerstore.com>
+ - 2026.11.13-1 Modify the algorithm for identifying extraordinary days.
  * Fri Nov 06 2026 John Sauter <John_Sauter@systemeyescomputerstore.com>
  - 2026.11.06-1 Rewrite the algorithm for identifying extraordinary days.
  * Sun Nov 01 2026 John Sauter <John_Sauter@systemeyescomputerstore.com>

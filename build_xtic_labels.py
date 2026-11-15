@@ -48,7 +48,7 @@ parser = argparse.ArgumentParser (
 parser.add_argument ('output-file', metavar='output_file',
                      help='output file')
 parser.add_argument ('--version', action='version', 
-                     version='build_xtic_labels 2.3 2026-11-03',
+                     version='build_xtic_labels 2.4 2026-11-11',
                      help='print the version number and exit')
 parser.add_argument ('--trace', metavar='trace_file',
                      help='write trace output to the specified file')
@@ -57,7 +57,7 @@ parser.add_argument ('--interval',metavar='interval',
 parser.add_argument ('--start-year',metavar='start_year',
                      help='earliest year, default is -2000')
 parser.add_argument ('--end-year',metavar='end_year',
-                     help='last year, default is 5000')
+                     help='last year, default is 7000')
 parser.add_argument ('--verbose', type=int, metavar='verbosity level',
                      help='control the amount of output from the program: ' +
                      '1 is normal, 0 suppresses summary messages')
@@ -88,8 +88,8 @@ def jdn (year_no, month_no, day_no):
 
 # Subroutine to determine the year (in the Gregorian calendar) of a
 # Julian Day Number
-def yearno (jdn):
-  ymdf = jd2gcal (float(jdn), 0.5)
+def yearno (this_jdn):
+  ymdf = jd2gcal (float(this_jdn), 0.5)
   return (ymdf [0])
 
 #
