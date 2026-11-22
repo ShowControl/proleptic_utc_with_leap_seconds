@@ -58,7 +58,7 @@ parser.add_argument ('input1_file',
 parser.add_argument ('output_file',
                      help='the resulting list of extraordinary days')
 parser.add_argument ('--version', action='version', 
-                     version='read_Delta_T 10.2 2026-11-14',
+                     version='read_Delta_T 10.4 2026-11-17',
                      help='print the version number and exit')
 parser.add_argument ('--trace', metavar='trace_file',
                      help='write trace output to the specified file')
@@ -109,7 +109,7 @@ parser.add_argument ('--UT1UTC-start-jdn', metavar='UT1UTC_start_jdn',
                      help='earliest date to put in the UT1-UTC file')
 parser.add_argument ('--UT1UTC-end-jdn', metavar='UT1UTC_end_jdn',
                      help='latest date to put in the UT1-UTC file')
-parser.add_argument ('--max-abs-delta-t', type=int, default=1,
+parser.add_argument ('--max-abs-delta-t', type=int,
                      metavar='max_abs_delta_t',
                      help='Maximum value for the absolute value of delta T')
 parser.add_argument ('--verbose', type=int, metavar='verbosity level',
@@ -154,7 +154,7 @@ UT1UTC_start_jdn = 0
 UT1UTC_end_jdn = 0
 have_UT1UTC_start_jdn = 0
 have_UT1UTC_end_jdn = 0
-max_abs_delta_t = 1
+have_max_abs_delta_t = False
 verbosity_level = 1
 error_counter = 0
 
@@ -286,6 +286,7 @@ if (arguments ['UT1UTC_end_jdn'] != None):
   UT1UTC_end_date = int(arguments ['UT1UTC_end_jdn'])
     
 if (arguments ['max_abs_delta_t'] != None):
+  have_max_abs_delta_t = True
   max_abs_delta_t = int(arguments ['max_abs_delta_t'])
 
 if (arguments ['verbose'] != None):
@@ -1541,9 +1542,9 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
     scan_direction = -1
 
   best_jdn = None
-  for this_jdn in range (start_jdn, limit_jdn + scan_direction,
+  for this_JDN in range (start_jdn, limit_jdn + scan_direction,
                          scan_direction):
-    deviation = base_dt - deltaT(this_jdn)
+    deviation = base_dt - deltaT(this_JDN)
     if ((abs(deviation) >= (0.7 * max_deviation)) and (best_jdn != None)):
       # We need to leap.
       leap_direction = 1
@@ -1560,8 +1561,8 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
         new_deviation = new_base_dt - deltaT(best_jdn)
         best_priority = jdn_priority.get(best_jdn, 7)
         tracefile.write ("Make leap:" +
-                         " caused by jdn " + str(this_jdn) +
-                         " with deltaT " + str(deltaT(this_jdn)) + "\n" +
+                         " caused by jdn " + str(this_JDN) +
+                         " with deltaT " + str(deltaT(this_JDN)) + "\n" +
                          " meaning deviation of " + str(deviation) + ".\n" +
                          " Leap at jdn " + str(best_jdn) +
                          " (" + greg(best_jdn, " ", 0) + ") \n" +
@@ -1577,10 +1578,10 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
       return (best_jdn + scan_direction, new_base_dt)
 
     if (do_trace == 1):
-      tracefile.write ("Possible leap: JDN " + str(this_jdn) +
-                       " deltaT " + str(deltaT(this_jdn)) + "\n" +
+      tracefile.write ("Possible leap: JDN " + str(this_JDN) +
+                       " deltaT " + str(deltaT(this_JDN)) + "\n" +
                        " deviation " + str(deviation) +
-                       " priority " + str(jdn_priority.get(this_jdn, 7)) +
+                       " priority " + str(jdn_priority.get(this_JDN, 7)) +
                        ".\n")         
     
     # See if we can leap here.
@@ -1603,15 +1604,15 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
                          
     # This is a reasonable place to leap.
     if (best_jdn == None):
-      best_jdn = this_jdn
+      best_jdn = this_JDN
       if (do_trace == 1):
         tracefile.write (" First fesaible JDN since being close to 0.\n")
       continue
     
     best_priority = jdn_priority.get(best_jdn, 7)
-    this_priority = jdn_priority.get(this_jdn, 7)
+    this_priority = jdn_priority.get(this_JDN, 7)
     if (this_priority <= best_priority):
-      best_jdn = this_jdn
+      best_jdn = this_JDN
       if (do_trace >= 1):
         tracefile.write (" better jdn: " + str(best_jdn) +
                          " with priority " + str(this_priority) + ".\n")
@@ -1631,22 +1632,52 @@ def scan_interval (base_dt, start_jdn, limit_jdn, max_deviation):
 # We first scan forward from January 1, 1958, to the end date,
 # then scan backward from January 1, 1958, to the start date.
 
-if (do_trace == 1):
-  tracefile.write ("Starting futureward scan.\n")
+if (have_max_abs_delta_t):
+  if (do_trace == 1):
+    tracefile.write ("Starting futureward scan.\n")
 
-scan_jdn = jdn(1958,1,1)
-base_dt = deltaT(scan_jdn)
-while (scan_jdn < end_date):
-  (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, end_date,
-                                      max_abs_delta_t)
-if (do_trace == 1):
-  tracefile.write ("Starting pastward scan.\n")
+  scan_jdn = jdn(1958,1,1)
+  end_scan_jdn = end_date
+  base_dt = deltaT(scan_jdn)
+  while (scan_jdn < end_scan_jdn):
+    (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, end_scan_jdn,
+                                         max_abs_delta_t)
+  if (do_trace == 1):
+    tracefile.write ("Starting pastward scan.\n")
   
-scan_jdn = jdn(1958,1,1)
-base_dt = deltaT(scan_jdn)
-while (scan_jdn > start_date):
-  (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, start_date,
-                                       max_abs_delta_t)
+  scan_jdn = jdn(1958,1,1)
+  end_scan_jdn = start_date
+  base_dt = deltaT(scan_jdn)
+  while (scan_jdn > end_scan_jdn):
+    (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, end_scan_jdn,
+                                         max_abs_delta_t)
+else:
+
+  # Max abs delta T until 2026 is 1; starting in 2027 it is 3600.
+  
+  if (do_trace == 1):
+    tracefile.write ("Starting futureward scan to 2026.\n")
+
+  scan_jdn = jdn(1958,1,1)
+  end_scan_jdn = jdn(2026,12,31)
+  base_dt = deltaT(scan_jdn)
+  while (scan_jdn < end_scan_jdn):
+    (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, end_scan_jdn, 1)
+
+  if (do_trace == 1):
+    tracefile.write ("Continuing futureward scan from 2026.\n")
+
+  end_scan_jdn = end_date
+  while (scan_jdn < end_scan_jdn):
+    (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, end_scan_jdn, 3600)
+
+  if (do_trace == 1):
+    tracefile.write ("Starting pastward scan.\n")
+  
+  scan_jdn = jdn(1958,1,1)
+  base_dt = deltaT(scan_jdn)
+  while (scan_jdn > start_date):
+    (scan_jdn, base_dt) = scan_interval (base_dt, scan_jdn, start_date, 1)
 
 #
 # If requested, replace the extraordinary days from January 1, 1958
@@ -1716,41 +1747,41 @@ dtai_dict [dtai0_jdn] = 0
 # Walk futureward from January 1, 1958.
 current_dtai = 0
 jdn_list = sorted(jdn_edays.keys())
-for this_jdn in jdn_list:
-  if (this_jdn < oldest_jdn):
-    oldest_jdn = this_jdn
-  if (this_jdn > latest_jdn):
-    latest_jdn = this_jdn
-  if (this_jdn > dtai0_jdn):
-    lod = jdn_edays [this_jdn]
+for this_JDN in jdn_list:
+  if (this_JDN < oldest_jdn):
+    oldest_jdn = this_JDN
+  if (this_JDN > latest_jdn):
+    latest_jdn = this_JDN
+  if (this_JDN > dtai0_jdn):
+    lod = jdn_edays [this_JDN]
     current_dtai = current_dtai + lod - 86400
-    dtai_dict [this_jdn] = current_dtai
+    dtai_dict [this_JDN] = current_dtai
 
     if (do_trace == 1):
       tracefile.write ("Future eday of " + str(current_dtai) + ": " +
-                   str(this_jdn) + " = " + greg(this_jdn, "-", 0) + ".\n")
+                   str(this_JDN) + " = " + greg(this_JDN, "-", 0) + ".\n")
 
 # Walk pastward from January 1, 1958.
 jdn_list = sorted(jdn_edays.keys(), reverse=1)
 current_dtai = 0
-for this_jdn in jdn_list:
-  if (this_jdn < dtai0_jdn):
-    dtai_dict [this_jdn] = current_dtai
-    lod = jdn_edays [this_jdn]
-    current_dtai = dtai_dict [this_jdn] - lod + 86400
+for this_JDN in jdn_list:
+  if (this_JDN < dtai0_jdn):
+    dtai_dict [this_JDN] = current_dtai
+    lod = jdn_edays [this_JDN]
+    current_dtai = dtai_dict [this_JDN] - lod + 86400
     
     if (do_trace == 1):
       tracefile.write ("Past eday of " + str(current_dtai) + ": " +
-                   str(this_jdn) + " = " + greg(this_jdn, "-", 0) + ".\n")
+                   str(this_JDN) + " = " + greg(this_JDN, "-", 0) + ".\n")
 
 #dtai_dict [oldest_jdn] = current_dtai - 1
 
 # Output the resulting table
-for this_jdn in sorted(jdn_edays.keys()):
-  lod = jdn_edays [this_jdn]
-  dtai = dtai_dict [this_jdn]
-  outfile.write (str(this_jdn) + "\t" + str(lod) + "\t" + str(dtai) + "\t" +
-                 "# " + greg (this_jdn, " ", 0) + "\n")
+for this_JDN in sorted(jdn_edays.keys()):
+  lod = jdn_edays [this_JDN]
+  dtai = dtai_dict [this_JDN]
+  outfile.write (str(this_JDN) + "\t" + str(lod) + "\t" + str(dtai) + "\t" +
+                 "# " + greg (this_JDN, " ", 0) + "\n")
 
 outfile.close()
 
@@ -1769,6 +1800,7 @@ if (do_UT1UTC_output):
   # Walk futureward from January 1, 1958, when UT1-UTC was 0.
   for this_JDN in range (dtai0_jdn, end_date):
     this_deltaT = deltaT (this_JDN)
+    this_priority = jdn_priority.get(this_JDN, 7)
     UT1UTC = leap - this_deltaT
     lod = 86400
     if (this_JDN in jdn_edays):
@@ -1782,16 +1814,18 @@ if (do_UT1UTC_output):
       source = delta_t_source [this_JDN]
     else:
       source = previous_source
-    UT1UTC_dict [this_JDN] = (year_no, month_no, mday_no, source, leap, UT1UTC)
+    UT1UTC_dict [this_JDN] = (year_no, month_no, mday_no, source, leap,
+                              UT1UTC, this_priority)
     if (do_trace == 1):
-      tracefile.write (" JDN " + str(this_JDN) + " " +
-                       " Year " + str(year_no) + " " +
-                       "Month " + str(month_no) + " " +
-                       "Day of month " + str(mday_no) + " " +
-                       "deltaT " + str(this_deltaT) + " " +
-                       "leap " + str(leap) + " " +
-                       "next_leap " + str(next_leap) + " " +
-                       "UT1-UTC " + str(UT1UTC) +
+      tracefile.write (" JDN " + str(this_JDN) +
+                       " Year " + str(year_no) +
+                       " Month " + str(month_no) +
+                       " Day of month " + str(mday_no) +
+                       " deltaT " + str(this_deltaT) +
+                       " leap " + str(leap) +
+                       " next_leap " + str(next_leap) +
+                       " UT1-UTC " + str(UT1UTC) +
+                       " priority " + str(this_priority) + 
                        " source " + source + ".\n")
     previous_source = source
     leap = next_leap
@@ -1799,8 +1833,9 @@ if (do_UT1UTC_output):
   # Walk pastward from January 1, 1958.
   leap = base_deltaT
   previous_source = "unknown"
-  for this_JDN in range(dtai0_jdn, start_date, -1):
+  for this_JDN in range(dtai0_jdn, start_date-1, -1):
     this_deltaT = deltaT (this_JDN)
+    this_priority = jdn_priority.get(this_JDN, 7)
     UT1UTC = leap - this_deltaT
     lod = 86400
     if (this_JDN in jdn_edays):
@@ -1814,58 +1849,38 @@ if (do_UT1UTC_output):
       source = delta_t_source [this_JDN]
     else:
       source = previous_source
-    UT1UTC_dict [this_JDN] = (year_no, month_no, mday_no, source, leap, UT1UTC)
+    UT1UTC_dict [this_JDN] = (year_no, month_no, mday_no, source, leap,
+                              UT1UTC, this_priority)
 
     if (do_trace == 1):
-      tracefile.write (" JDN " + str(this_JDN) + " " +
-                       " Year " + str(year_no) + " " +
-                       "Month " + str(month_no) + " " +
-                       "Day of month " + str(mday_no) + " " +
-                       "deltaT " + str(this_deltaT) + " " +
-                       "leap " + str(leap) + " " +
-                       "next_leap " + str(next_leap) + " " +
-                       "UT1-UTC " + str(UT1UTC) +
+      tracefile.write (" JDN " + str(this_JDN) +
+                       " Year " + str(year_no) +
+                       " Month " + str(month_no) +
+                       " Day of month " + str(mday_no) +
+                       " deltaT " + str(this_deltaT) +
+                       " leap " + str(leap) +
+                       " next_leap " + str(next_leap) +
+                       " UT1-UTC " + str(UT1UTC) +
+                       " priority " + str(this_priority) + 
                        " source " + source + ".\n")
     previous_source = source
     leap = next_leap
 
   # Now that the data is collected, output it.
   UT1UTCfile = open (UT1UTC_output_file_name, "wt")
-  UT1UTCfile.write ("JDN;Year;Month;Day;source;leap;UT1-UTC\n")
+  UT1UTCfile.write ("JDN;Year;Month;Day;source;leap;UT1-UTC;priority\n")
 
-  # We wish to produce a CSV file which can be processed by pandas.
-  # Limit its range to what can be handled by the pandas Timestamp
-  # datatype.
-  min_year = pd.Timestamp.min.year
-  min_month = pd.Timestamp.min.month
-  min_mday = pd.Timestamp.min.day
-  min_datetime = datetime.datetime (min_year, min_month, min_mday)
-  # the minimum date is the first day after the minimum instant.
-  min_datetime = min_datetime + datetime.timedelta (days = 1)
-  max_year = pd.Timestamp.max.year
-  max_month = pd.Timestamp.max.month
-  max_mday = pd.Timestamp.max.day
-  max_datetime = datetime.datetime (max_year, max_month, max_mday)
-
-  if (do_trace > 0):
-    tracefile.write ("Pandas min date: ")
-    pprint.pprint (pd.Timestamp.min, tracefile)
-    pprint.pprint (min_datetime, tracefile)
-    tracefile.write ("Pandas max date: ")
-    pprint.pprint (pd.Timestamp.max, tracefile)
-    pprint.pprint (max_datetime, tracefile)
-    
   for this_JDN in range (UT1UTC_start_jdn, UT1UTC_end_jdn):
-    (year_no, month_no, mday_no, source, leap, UT1UTC) = UT1UTC_dict[this_JDN]
-    this_date = datetime.datetime(year_no, month_no, mday_no)
-    if ((this_date >= min_datetime) and (this_date <= max_datetime)):
-      UT1UTCfile.write (str(this_JDN) + ";" +
-                        str(year_no) + ";" +
-                        str(month_no) + ";" +
-                        str(mday_no) + ";" +
-                        str(source) + ";" +
-                        str(int(round(leap - base_deltaT))) + ";" +
-                        format(UT1UTC, '.7f') + "\n")
+    (year_no, month_no, mday_no, source, leap, UT1UTC, this_priority) = (
+      UT1UTC_dict[this_JDN])
+    UT1UTCfile.write (str(this_JDN) + ";" +
+                      str(year_no) + ";" +
+                      str(month_no) + ";" +
+                      str(mday_no) + ";" +
+                      str(source) + ";" +
+                      str(int(round(leap - base_deltaT))) + ";" +
+                      format(UT1UTC, '.7f') + ";" +
+                      str(this_priority) + "\n")
   
   UT1UTCfile.close()
 

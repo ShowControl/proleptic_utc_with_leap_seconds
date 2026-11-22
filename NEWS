@@ -1,3 +1,9 @@
+2026-11-30
+  The next leap is predicted to be 3600 seconds on December 31, 2763.
+  
+2026-11-15
+  Take leaps in steps of 3600 seconds after 2026.
+  
 2026-11-13
   Adjust the algorithm that predicts extraordinary days to be
   closer to previous practice by the IERS.  Adjust many of the

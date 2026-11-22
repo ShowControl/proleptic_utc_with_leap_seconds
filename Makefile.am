@@ -1,4 +1,4 @@
-# File: Makefile.am, author: John Sauter, date: November 9, 2026.
+# File: Makefile.am, author: John Sauter, date: November 17, 2026.
 #
 # Build proleptic_UTC.pdf and extraordinary_days.dat
 
@@ -191,7 +191,7 @@ ${builddir}/exdays_05.dat \
 --latex-output ${builddir}/IERS_delta_t.tex \
 --csv-output ${builddir}/delta_T.csv  \
 --IERS-final=${srcdir}/finals.all.csv --Tony-Finch-leaps --IERS-leaps \
---UT1UTC-output=${builddir}/UT1UTC.csv --UT1UTC-start-jdn=2305814 \
+--UT1UTC-output=${builddir}/UT1UTC.csv \
 --USNO-delta-t=${srcdir}/USNO_delta_T.csv \
 --IERS-Bulletin-A=${srcdir}/ser7.dat \
 --IERS-projection-days=0
@@ -265,12 +265,12 @@ ${builddir}/exdays.dat --checksum-file=${builddir}/exdays_03.dat
 
 # If you omit the latex-start and latex-end from the following recipe
 # you will get the whole extraordinary days table from the year -2000
-# to the year 2500,  which will make the PDF over 1500 pages long.
+# to the year 7000,  which will make the PDF very long.
 extraordinary_days.tex : read_extraordinary_days_table.py extraordinary_days.dat
 	python3 ${srcdir}/read_extraordinary_days_table.py \
 ${builddir}/extraordinary_days.dat \
 --latex-output ${builddir}/extraordinary_days.tex \
---latex-start 2341972 --latex-end 2488070
+--latex-start 2341972 --latex-end 4277757
 
 # The figures are created using GNUplot.  If you change the spacing of
 # the dates along the horizontal axis, in addition to editing the

@@ -4,7 +4,7 @@
 # read_extraordinary_days_table is a sample program which illustrates how
 # to read the table of extraordinary days.
 
-#   Copyright © 2025 by John Sauter <John_Sauter@systemeyescomputerstore.com>
+#   Copyright © 2026 by John Sauter <John_Sauter@systemeyescomputerstore.com>
 
 #   This program is free software: you can redistribute it and/or modify
 #   it under the terms of the GNU General Public License as published by
@@ -42,14 +42,15 @@ parser = argparse.ArgumentParser (
   'License GPL3+: GNU GPL version 3 or later; ' + '\n' +
   'see <http://gnu.org/licenses/gpl.html> for the full text ' +
   'of the license.' + '\n' +
-  'This is free software: you are free to change and redistribute it. ' + '\n' +
+  'This is free software: you are free to change and redistribute it. ' +
+  '\n' +
   'There is NO WARRANTY, to the extent permitted by law. ' + '\n' + '\n'
   'The input file lists the extraordinary days; ' +
   'the output summarizes the information. ' + '\n')
 parser.add_argument ('input_file',
                      help='the table of extraordinary days')
 parser.add_argument ('--version', action='version', 
-                     version='read_extraordinary_days_table 3.0 2025-06-14',
+                     version='read_extraordinary_days_table 3.1 2026-11-15',
                      help='print the version number and exit')
 parser.add_argument ('--trace', metavar='trace_file',
                      help='write trace output to the specified file')
@@ -212,10 +213,12 @@ for byte_string in file_data:
       error_counter = error_counter + 1
 
     if (first_data_line == 0):
-      if (abs(int(DTAI) - int(previous_DTAI)) != 1):
+      if ((abs(int(DTAI) - int(previous_DTAI)) != 1) and
+          (abs(int(DTAI) - int(previous_DTAI)) != 3600)):
         print ("At Julian Day Number " + str(jdn) + ", DTAI of " + str(DTAI) +
                " does not differ from the previous DTAI of " +
-               str(previous_DTAI) + " by plus or minus 1." + "\n")
+               str(previous_DTAI) +
+               " by plus or minus 1 or plus or minus 3600." + "\n")
         error_counter = error_counter + 1
     day_length[int(jdn)] = lod
     extraordinary_days[int(jdn)] = int(DTAI)
@@ -236,7 +239,7 @@ for byte_string in file_data:
 # If the checksum is missing we will print the correct value and
 # ask that it be added.  Optionally we will also write the correct
 # checksum line to a file, to facilitate automatic building of
-# the file.
+# the file with a correct checksum line.
 if ("START_DATE" not in symbol_values):
   print ("Start date is missing.")
   error_counter = error_counter + 1
@@ -318,8 +321,8 @@ if (error_counter == 0):
   if ("CHECKSUM" in symbol_values):
     if (symbol_values ["CHECKSUM"] != computed_checksum):
       print ("Checksum is incorrect.\n" +
-             "Value in file is " + symbol_values ["CHECKSUM"] + ", " + "\n" +
-             "but computed value is " + computed_checksum + "\n")
+             "Value in file is " + symbol_values ["CHECKSUM"] + "," + "\n" +
+             " but computed value is " + computed_checksum + "\n")
     else:
       if (verbosity_level > 0):
         print ("Checksum is correct.")

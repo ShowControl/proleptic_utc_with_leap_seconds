@@ -232,11 +232,11 @@ SmallCapsFeatures={Numbers=Lowercase}]{NewCMMono10-Regular.otf}
   pdfcontacturl={https://www.systemeyescomputerstore.com},
   pdfcopyright={Copyright {\copyright} 2026 by John Sauter},
   pdfurl={https://www.systemeyescomputerstore.com/leap\%5Fseconds/proleptic\%5FUTC.pdf},
-  pdfdate={2026-11-13},
+  pdfdate={2026-11-20},
   pdflicenseurl={https://creativecommons.org/licenses/by-sa/4.0},
   pdfmetalang={en-Us}
 }
-\date{2026-11-13}
+\date{2026-11-20}
 \maketitle
 \begin{abstract}
   Using ancient observations of the Sun and Moon, construct a time scale
@@ -283,7 +283,7 @@ To fit the SI second into days, UTC starts a new day every
 \num[mode=text]{86399}, \num[mode=text]{86400} or \num[mode=text]{86401}
 seconds.
 Most days are ordinary days with \num[mode=text]{86400} seconds.
-The last day of a month can be an extraordinary day, with
+From 1972 to 2026 the last day of a month can be an extraordinary day, with
 \num[mode=text]{86399} or \num[mode=text]{86401} seconds.
 In an extraordinary day with \num[mode=text]{86399} seconds, the last second
 of the day is called 23:59:58.
@@ -292,12 +292,19 @@ day is called 23:59:59.
 In an extraordinary day with \num[mode=text]{86401} seconds, the last second
 of the day is called 23:59:60.
 
+After 2026 leaps will be of \num[mode=text]{3600} seconds, so extraordinary
+days will be \num[mode=text]{23} or \num[mode=text]{25} hours.
+In an extraordinary day with \num[mode=text]{23} hours, the last second of
+the day is called 22:59:59.
+In an extraordinary day with \num[mode=text]{25} hours, the last second of
+the day is called 24:59:59.
+
 The extraordinary days are scheduled by the International Earth
 Rotation and Reference Systems Service
 (IERS)\footnote{\href{https://www.iers.org/IERS/EN/Home/home_node.html}{https://www.iers.org/IERS/EN/Home/home\_node.html}}
 based on observations of the Earth's rotation.  A long day is
-used when UTC is counting faster than the Earth is rotating, and a
-short day is used when UTC is counting slower than the Earth is
+used when UTC has been counting faster than the Earth is rotating, and a
+short day is used when UTC is counting slower than the Earth has been
 rotating.
 
 \section{A Brief History of Timekeeping}
@@ -312,16 +319,17 @@ years 1700, 1800 and 1900 have not included February 29, but the years
 The IERS began scheduling extraordinary days in 1972 so that civil time could
 use the SI second rather than a variable\hyp{}length second.
 As of the time of this writing, in November of 2026, there have been
-\num[mode=text]{27} days with \num[mode=text]{86401} seconds and
-\num[mode=text]{0} days with \num[mode=text]{86399} seconds.
+\num[mode=text]{27} days with \num[mode=text]{86401} seconds, 
+\num[mode=text]{0} days with \num[mode=text]{86399} seconds,
+\num[mode=text]{0} days with \num[mode=text]{25} hours, and
+\num[mode=text]{0} days with \num[mode=text]{23} hours.
 
 Before 1972 there was a time scale also called UTC, but which used a
 different method of matching SI seconds to the Earth's rotation.
 In October of 2026 it was decided that, starting in 2027,
 the allowed difference between UTC and the rotation of the Earth will be
 increased from \num[mode=text]{1} second to \num[mode=text]{3600} seconds.
-In this paper the term ``UTC'' refers to the UTC used from 1972
-to 2026.
+In this paper the term ``UTC'' refers to the UTC used since 1972.
 
 \section{Proleptic Gregorian Calendar}
 For some purposes, it is useful to extend the rules of the Gregorian
@@ -432,33 +440,36 @@ so I will follow his lead for those dates.
 To schedule extraordinary days, we establish an anchor point
 and march forward through time, observing the deviation of
 $\Delta$T from the value at the anchor point.
-Before the deviation reaches \num[mode=text]{0.9} seconds, we must designate
-an extraordinary day.
+Before the deviation reaches $ 0.9 \times maximum permitted {\Delta}T$ seconds,
+we must designate an extraordinary day.
 If the interval includes a June~30 or December~31,
 we will designate that day.  If it does not, the next dates to choose
 will be March~31 and September~30, and if they are not available
 we will designate the last day of any month.
 The procedure is based on the formal definition of
-UTC.\footnote{The definition of UTC
+UTC\footnote{The definition of UTC
   is maintained by the International Telecommunications Union as their document
   ITU-R TF.460-6, which you can see at
   \href{https://www.itu.int/dms\_pubrec/itu-r/rec/tf/R-REC-TF.460-6-200202-I!!PDF-E.pdf}{https://www.itu.int/dms\_pubrec/itu-r/rec/tf/R-REC-TF.460-6-200202-I!!PDF-E.pdf}
   \embedfile[desc={ITR-R TF.460-6},mimetype={application/PDF}]
             {@srcdir@/R-REC-TF.460-6-200202-I!!PDF-E.pdf}
-}.  However, if the value of $\Delta$T changes so much that two extraordinary
-days are needed in the same month, we designate the
+}.  I have extended that recommendation to cover leaps of \num[mode=text]{3600}
+seconds, anticipating its revision.  In addition, if the value of $\Delta$T
+changes so quickly that two extraordinary
+days are needed in the same month, we designate both the
 \num[mode=text]{15}{\textsuperscript {th}} and the last day of the month.
 Details of this process are in file {\filename read\_delta\_t.py},
 which is embedded in this PDF file, as described in section
 \ref{section:EmbeddedFiles}.
 
 At the end of each extraordinary day, the difference between UTC and
-International Atomic Time changes by one second.  That difference is
+International Atomic Time changes by an integer number of seconds.
+That difference is
 called DTAI, and it is defined to be \num[mode=text]{0} at the beginning of
 January~1, 1958.
 
 The result of the scheduling process is too large for this paper, but
-here are the extraordinary days from 1700 to 2100.
+here are the extraordinary days from 1700 to 7000.
 The complete table is embedded in this
 PDF under the name {\filename extraordinary\_days.dat},
 as described in section \ref{section:EmbeddedFiles}.
@@ -528,7 +539,8 @@ Figure \ref{figure:DTAI} shows DTAI from the year -2000 to 7000,
 \ref{figure:DTAI_since_1950} from 1950 to 2050 and
 \ref{figure:DTAI_since_2000} from 2000 to 2100.
 
-The first chart shows only a smooth line.  Subsequent charts focus closer
+The first chart shows a smooth line until 2026 and regular steps thereafter.
+Subsequent charts focus closer
 to the present and so show the randomness in the Earth's rate of rotation
 that has been measurable since the invention of the telescope and the
 pendulum clock.
