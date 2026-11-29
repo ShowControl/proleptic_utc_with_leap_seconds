@@ -1,5 +1,5 @@
 Name:           proleptic_utc_with_leap_seconds
-Version:        2026.11.20
+Version:        2026.11.27
 Release:        1%{?dist}
 Summary:        Schedule leap seconds
 
@@ -98,6 +98,8 @@ includes the RPM spec file.
 %license COPYING
 
 %changelog
+ * Fri Nov 27 2026 John Sauter <John_Sauter@systemeyescomputerstore.com>
+ - 2026.11.27-1 Adjust future leap seconds starting in 4024.
  * Fri Nov 20 2026 John Sauter <John_Sauter@systemeyescomputerstore.com>
  - 2026.11.20-1 The next leap will be 3600 seconds on December 31, 2763.
  * Sun Nov 15 2026 John Sauter <John_Sauter@systemeyescomputerstore.com>
