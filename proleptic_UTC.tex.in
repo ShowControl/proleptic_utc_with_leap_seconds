@@ -232,11 +232,11 @@ SmallCapsFeatures={Numbers=Lowercase}]{NewCMMono10-Regular.otf}
   pdfcontacturl={https://www.systemeyescomputerstore.com},
   pdfcopyright={Copyright {\copyright} 2026 by John Sauter},
   pdfurl={https://www.systemeyescomputerstore.com/leap\%5Fseconds/proleptic\%5FUTC.pdf},
-  pdfdate={2026-12-11},
+  pdfdate={2026-12-25},
   pdflicenseurl={https://creativecommons.org/licenses/by-sa/4.0},
   pdfmetalang={en-Us}
 }
-\date{2026-12-11}
+\date{2026-12-25}
 \maketitle
 \begin{abstract}
   Using ancient observations of the Sun and Moon, construct a time scale
@@ -279,11 +279,11 @@ by 100.  However, if the year is also evenly divisible by 400 it shall
 have a February 29.
 
 \section{Matching SI Seconds to the Rotation of the Earth}
-To fit the SI second into days, UTC starts a new day every
+To fit the SI second into days, from 1972 to 2026 UTC started a new day every
 \num[mode=text]{86399}, \num[mode=text]{86400} or \num[mode=text]{86401}
 seconds.
-Most days are ordinary days with \num[mode=text]{86400} seconds.
-From 1972 to 2026 the last day of a month can be an extraordinary day, with
+Most days were ordinary days with \num[mode=text]{86400} seconds.
+The last day of a month could be an extraordinary day, with
 \num[mode=text]{86399} or \num[mode=text]{86401} seconds.
 In an extraordinary day with \num[mode=text]{86399} seconds, the last second
 of the day is called 23:59:58.
@@ -292,8 +292,8 @@ day is called 23:59:59.
 In an extraordinary day with \num[mode=text]{86401} seconds, the last second
 of the day is called 23:59:60.
 
-After 2026 leaps will be of \num[mode=text]{3600} seconds, so extraordinary
-days will be \num[mode=text]{23} or \num[mode=text]{25} hours.
+After 2026 leaps are of \num[mode=text]{3600} seconds, so extraordinary
+days are \num[mode=text]{23} or \num[mode=text]{25} hours long.
 In an extraordinary day with \num[mode=text]{23} hours, the last second of
 the day is called 22:59:59.
 In an extraordinary day with \num[mode=text]{25} hours, the last second of
@@ -326,10 +326,10 @@ As of the time of this writing, in December of 2026, there have been
 
 Before 1972 there was a time scale also called UTC, but which used a
 different method of matching SI seconds to the Earth's rotation.
-In October of 2026 it was decided that, starting in 2027,
-the allowed difference between UTC and the rotation of the Earth will be
-increased from \num[mode=text]{1} second to \num[mode=text]{3600} seconds.
 In this paper the term ``UTC'' refers to the UTC used since 1972.
+
+In 2027 the allowed difference between UTC and the rotation of the Earth
+changed from \num[mode=text]{1} second to \num[mode=text]{3600} seconds.
 
 \section{Proleptic Gregorian Calendar}
 For some purposes, it is useful to extend the rules of the Gregorian
@@ -438,9 +438,9 @@ tables\footnote{\href{https://fanf.livejournal.com/69586.html}{https://fanf.live
 so I will follow his lead for those dates.
 
 To schedule extraordinary days, we establish an anchor point
-and march forward through time, observing the deviation of
+and march forward and backward through time, observing the deviation of
 $\Delta$T from the value at the anchor point.
-Before the deviation reaches $ 0.9 \times maximum permitted {\Delta}T$ seconds,
+Before the deviation reaches 90\% of the maximum permitted value of $\Delta$T
 we must designate an extraordinary day.
 If the interval includes a June~30 or December~31,
 we will designate that day.  If it does not, the next dates to choose
@@ -453,11 +453,15 @@ UTC\footnote{The definition of UTC
   \href{https://www.itu.int/dms\_pubrec/itu-r/rec/tf/R-REC-TF.460-6-200202-I!!PDF-E.pdf}{https://www.itu.int/dms\_pubrec/itu-r/rec/tf/R-REC-TF.460-6-200202-I!!PDF-E.pdf}
   \embedfile[desc={ITR-R TF.460-6},mimetype={application/PDF}]
             {@srcdir@/R-REC-TF.460-6-200202-I!!PDF-E.pdf}
-}.  I have extended that recommendation to cover leaps of \num[mode=text]{3600}
-seconds, anticipating its revision.  In addition, if the value of $\Delta$T
+}.
+
+I have extended that recommendation to cover leaps of \num[mode=text]{3600}
+seconds starting in 2027, anticipating its revision.
+In addition, if the value of $\Delta$T
 changes so quickly that two extraordinary
-days are needed in the same month, we designate both the
-\num[mode=text]{15}{\textsuperscript {th}} and the last day of the month.
+days are needed in the same month, we designate the
+\num[mode=text]{15}{\textsuperscript {th}} of the month
+in addition to the last day of the month.
 Details of this process are in file {\filename read\_delta\_t.py},
 which is embedded in this PDF file, as described in section
 \ref{section:EmbeddedFiles}.
@@ -650,9 +654,9 @@ well.\footnote{
  \href{https://stackoverflow.com/questions/16539436/unix-time-and-leap-seconds}{https://stackoverflow.com/questions/16539436/unix-time-and-leap-seconds}}%
 \footnote{
   \href{https://news.ycombinator.com/item?id=4112566}{https://news.ycombinator.com/item?id=4112566}}
-Markus Kuhn\footnote{\href{https://www.cl.cam.ac.uk/~mgk25/time/c/}{https://www.cl.cam.ac.uk/~mgk25/time/c/}}
+Markus Kuhn\footnote{\href{https://www.cl.cam.ac.uk/\~mgk25/time/c/}{https://www.cl.cam.ac.uk/{\textasciitilde}mgk25/time/c/}}
 and David Madore\footnote{
-  \href{http://www.madore.org/~david/computers/unix-leap-seconds.html}{http://www.madore.org/~david/computers/unix-leap-seconds.html}}
+  \href{http://www.madore.org/\~david/computers/unix-leap-seconds.html}{http://www.madore.org/{\textasciitilde}david/computers/unix-leap-seconds.html}}
 have made proposals to improve the way POSIX deals with extraordinary days.
 These proposals require a table of extraordinary days.  Implementations
 of these proposals which wish to deal with dates before 1972 can
